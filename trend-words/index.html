@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel=icon href=data:,>
+<title>雅思趋势 16 个高分词</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #050505; color: #f4f1ea; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif; }
+  .page { min-height: 100vh; padding: 16px 12px 28px; }
+  h1 { margin: 0; text-align: center; font-size: 26px; letter-spacing: 1px; }
+  h1 em { color: #f6c40d; font-style: italic; font-size: 32px; margin: 0 4px; }
+  .sub { margin: 6px 0 0; color: #b7b1a8; font-size: 12px; text-align: center; }
+  .modes, .controls { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; margin-top: 12px; }
+  button { background: #1a1816; color: #f4f1ea; border: 1px solid #3a342c; border-radius: 999px; padding: 8px 12px; font-size: 14px; }
+  button.on { border-color: #f0c84a; color: #f0c84a; }
+  [hidden] { display: none !important; }
+  .soundgate { display: block; margin: 0 auto 8px; background: #f0c84a; color: #1a1408; border-color: #f0c84a; font-weight: 700; padding: 10px 18px; }
+  .status, .hint { text-align: center; color: #cfc8be; font-size: 12px; margin: 6px 0 0; }
+  .err { text-align: center; color: #f0a0a8; font-size: 13px; margin: 6px 0 0; }
+  .board { max-width: 720px; margin: 12px auto 0; background: #14110e; border-radius: 22px; padding: 12px 8px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .cell { position: relative; border-radius: 14px; background: #121418; border: 1px solid #2a2724; padding: 4px 2px 6px; min-height: 92px; text-align: center; transition: transform .18s ease, box-shadow .18s ease; }
+  .cell.active { transform: scale(1.05); z-index: 2; background: #152022; }
+  .ew { font-size: 12px; color: #a8a7ab; margin-top: 2px; }
+  .cell.active .ew { font-weight: 700; font-size: 13px; }
+  .zh { font-size: 11px; color: #6f6c68; }
+  .zh.zhon { color: #f4f1ea; }
+  .eq { position: absolute; top: 5px; right: 6px; display: flex; gap: 2px; align-items: flex-end; height: 12px; }
+  .eq i { display: block; width: 2px; background: currentColor; border-radius: 1px; animation: eq .7s ease-in-out infinite; }
+  .eq i:nth-child(1) { height: 6px; }
+  .eq i:nth-child(2) { height: 11px; animation-delay: .15s; }
+  .eq i:nth-child(3) { height: 8px; animation-delay: .3s; }
+  @keyframes eq { 0%, 100% { transform: scaleY(.45); } 50% { transform: scaleY(1); } }
+  .bar { margin-top: 10px; height: 5px; background: #2c2a28; border-radius: 99px; overflow: hidden; }
+  .fill { height: 100%; width: 0; background: #ffca12; }
+  .single { max-width: 640px; margin: 12px auto 0; }
+  .bigcard { position: relative; background: #14110e; border: 1.5px solid #3a342c; border-radius: 22px; padding: 16px 14px; }
+  .meta { color: #b7b1a8; font-size: 13px; }
+  .bigword { font-size: 34px; font-weight: 750; text-align: center; margin-top: 6px; }
+  .ipa { text-align: center; color: #cfc8be; margin-top: 4px; }
+  .bigzh { text-align: center; font-size: 22px; margin-top: 6px; }
+  .sent { margin-top: 12px; border-top: 1px solid #2c2824; padding-top: 10px; }
+  .en { font-size: 17px; line-height: 1.5; }
+  .cn { color: #d5cfc6; }
+  .coll b, .note b { color: #f0c84a; margin-right: 6px; }
+  .generic { color: #8d877f; font-size: 12px; }
+  .mask { color: #8d877f; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .opts button.good { border-color: #6DDEC9; color: #6DDEC9; }
+  .opts button.bad { border-color: #F08A96; color: #F08A96; }
+  .score { text-align: center; margin: 8px 0; color: #f0c84a; }
+  .answer { text-align: center; }
+  .foot { text-align: center; margin-top: 16px; color: #ddd; }
+  .foot em { color: #f0c84a; font-style: italic; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<div class="page">
+  <button class="soundgate" id="unlock" type="button">点击开启声音</button>
+  <p class="status" id="status">声音：未开启 · audio 元素</p>
+  <p class="err" id="err" hidden></p>
+  <p class="hint">没声音请检查手机静音键，并确认没有处于静音模式</p>
+  <header>
+    <h1>雅思趋势 <em>16</em> 个高分词</h1>
+    <p class="sub">IELTS WRITING TASK 1 · 小作文动态词卡</p>
+    <nav class="modes">
+      <button type="button" data-mode="overview" class="on">总览动画</button>
+      <button type="button" data-mode="card">单卡 + 例句</button>
+      <button type="button" data-mode="quiz">自测</button>
+    </nav>
+  </header>
+  <main id="app"></main>
+  <footer class="foot">染秋 —— <em>IELTS / 01</em></footer>
+</div>
+<script>
+const ROW_COLOR = ["#6DDEC9", "#F08A96", "#6BB8F0", "#F0C84A"];
+const ROW_NAME = ["上升", "下降", "波动与平稳", "比较"];
+const WORDS = [
+  { word: "soar", zh: "飙升", ipa: "/sɔː(r)/", pos: "v.", coll: "soar to / soar from … to … / soar by", note: "表示快速、大幅度上升，语气强于 climb。写作中主要作动词。", sentence: "The average house price soared from £180,000 in 2010 to £320,000 in 2020.", key: "soared", zhSent: "2010 年到 2020 年，平均房价从 18 万英镑飙升至 32 万英镑。", row: 0, chart: "soar" },
+  { word: "surge", zh: "激增", ipa: "/sɜːdʒ/", pos: "v. / n.", coll: "a dramatic surge in / surge to", note: "常作名词，强调突然、强劲的增长。a surge in + 名词。", sentence: "There was a dramatic surge in rail passenger numbers, from 1.2 billion in 2004 to 1.8 billion in 2014.", key: "surge", zhSent: "2004 年至 2014 年，铁路客运量出现急剧增长，从 12 亿人次增至 18 亿人次。", row: 0, chart: "surge" },
+  { word: "climb", zh: "攀升", ipa: "/klaɪm/", pos: "v. / n.", coll: "climb steadily / climb to", note: "多描写持续、逐步的上升，不一定是暴涨。名词 a steady climb。", sentence: "The proportion of households with internet access climbed steadily from 35% in 2002 to 78% in 2012.", key: "climbed", zhSent: "2002 年至 2012 年，拥有互联网接入的家庭比例从 35% 稳步攀升至 78%。", row: 0, chart: "climb" },
+  { word: "peak", zh: "达顶峰", ipa: "/piːk/", pos: "v. / n.", coll: "peak at / reach a peak of", note: "表示达到最高点，之后往往下降。动词过去式 peaked。", sentence: "Coffee consumption peaked at 6.4 kg per person in 2016, and then declined.", key: "peaked", zhSent: "人均咖啡消费量在 2016 年达到峰值，为 6.4 千克，随后下降。", row: 0, chart: "peak" },
+  { word: "plunge", zh: "暴跌", ipa: "/plʌndʒ/", pos: "v. / n.", coll: "plunge by / a plunge in", note: "突然、陡峭的下跌，幅度大。", sentence: "Profits plunged by 40% in 2009, falling from £5 million to £3 million.", key: "plunged", zhSent: "2009 年利润暴跌 40%，从 500 万英镑降至 300 万英镑。", row: 1, chart: "plunge" },
+  { word: "plummet", zh: "骤降", ipa: "/ˈplʌmɪt/", pos: "v.", coll: "plummet from … to … / plummet to", note: "急剧、大幅度下跌，比 dip 强烈得多。", sentence: "The number of cinema tickets sold plummeted from 18 million in 2019 to 6 million in 2020.", key: "plummeted", zhSent: "电影院售出的票数从 2019 年的 1800 万张骤降至 2020 年的 600 万张。", row: 1, chart: "plummet" },
+  { word: "slump", zh: "大幅下滑", ipa: "/slʌmp/", pos: "v. / n.", coll: "a slump in / slump to", note: "明显的大幅下滑，常见于经济和需求。名词 a slump in demand。", sentence: "Demand for new cars slumped from 2.4 million in 2018 to 1.5 million in 2020.", key: "slumped", zhSent: "新车需求从 2018 年的 240 万辆大幅下滑至 2020 年的 150 万辆。", row: 1, chart: "slump" },
+  { word: "dip", zh: "小幅回落", ipa: "/dɪp/", pos: "v. / n.", coll: "dip slightly / a slight dip", note: "小幅、往往暂时的下降，之后常回升。比 plummet、plunge 弱。", sentence: "Unemployment dipped slightly from 6.2% in May to 5.9% in June, before rising again.", key: "dipped", zhSent: "失业率从 5 月的 6.2% 小幅回落至 6 月的 5.9%，随后再次上升。", row: 1, chart: "dip" },
+  { word: "fluctuate", zh: "波动", ipa: "/ˈflʌktʃueɪt/", pos: "v.", coll: "fluctuate between … and …", note: "不规则地上下变化，没有稳定方向。名词 fluctuation。", sentence: "Monthly rainfall fluctuated between 35 mm and 85 mm over the year, with no steady trend.", key: "fluctuated", zhSent: "全年月降雨量在 35 毫米至 85 毫米之间波动，没有稳定的趋势。", row: 2, chart: "fluctuate" },
+  { word: "oscillate", zh: "震荡", ipa: "/ˈɒsɪleɪt/", pos: "v.", coll: "oscillate between … and …", note: "强调来回摆动，往往较有规律。Task 1 更常用、更稳妥的是 fluctuate。", sentence: "The exchange rate oscillated between 1.20 and 1.35 dollars over the five-year period.", key: "oscillated", zhSent: "在这五年间，汇率在 1.20 至 1.35 美元之间反复震荡。", row: 2, chart: "oscillate" },
+  { word: "stabilise", zh: "趋于平稳", ipa: "/ˈsteɪbəlaɪz/", pos: "v.", coll: "stabilise at / stabilise around", note: "英式拼写 stabilise，美式 stabilize。表示变化减小，趋于稳定。过去式 stabilised。", sentence: "After falling sharply in 2008, the birth rate stabilised at around 11 per 1,000 people.", key: "stabilised", zhSent: "出生率在 2008 年大幅下降后，稳定在每千人约 11 人。", row: 2, chart: "stabilise" },
+  { word: "plateau", zh: "平台期", ipa: "/ˈplætəʊ/", pos: "n. / v.", coll: "plateau at / reach a plateau", note: "上升之后进入水平阶段。动词过去式 plateaued。", sentence: "Energy use rose until 2012 and then plateaued at about 150 terawatt hours.", key: "plateaued", zhSent: "能源使用量上升至 2012 年，随后在约 150 太瓦时进入平台期。", row: 2, chart: "plateau" },
+  { word: "exceed", zh: "超过", ipa: "/ɪkˈsiːd/", pos: "v.", coll: "exceed + 数量 / exceed the previous figure", note: "超过某个数值或标准。exceed 后面直接接宾语，不加 than。", sentence: "In 2018, the number of overseas students exceeded 450,000, compared with 300,000 in 2008.", key: "exceeded", zhSent: "2018 年海外学生人数超过 45 万，而 2008 年为 30 万。", row: 3, chart: "exceed" },
+  { word: "surpass", zh: "超越", ipa: "/səˈpɑːs/", pos: "v.", coll: "surpass + 另一对象 / surpass the previous level", note: "超过另一对象或先前水平。与 exceed 接近，但 surpass 更常用于两者比较。", sentence: "By 2019, wind power generation had surpassed coal, at 110 TWh compared with 80 TWh.", key: "surpassed", zhSent: "到 2019 年，风力发电量已超越煤炭，为 110 太瓦时，煤炭为 80 太瓦时。", row: 3, chart: "surpass" },
+  { word: "overtake", zh: "反超", ipa: "/ˌəʊvəˈteɪk/", pos: "v.", coll: "overtake + 原先领先的对象", note: "从落后变为超过原先领先的一方，强调位置互换。过去式 overtook，过去分词 overtaken。", sentence: "Smartphone sales overtook laptop sales in 2014, and remained higher afterwards.", key: "overtook", zhSent: "智能手机销量在 2014 年反超笔记本电脑销量，此后一直更高。", row: 3, chart: "overtake" },
+  { word: "dominate", zh: "占主导", ipa: "/ˈdɒmɪneɪt/", pos: "v.", coll: "dominate / be dominated by / account for", note: "在比例或数量上占最大份额，不一定超过一半，但明显多于其他项。", sentence: "Buses dominated public transport use, accounting for 58% of passenger journeys in 2017.", key: "dominated", zhSent: "公交车在公共交通使用中占主导，2017 年占乘客出行的 58%。", row: 3, chart: "dominate" }
+];
+const PATHS = {
+  soar: "M8 54 C 42 52, 78 40, 130 12",
+  surge: "M8 54 C 34 54, 46 48, 62 30 C 78 14, 100 12, 130 12",
+  climb: "M8 54 L 26 50 L 34 42 L 52 40 L 60 30 L 80 28 L 90 18 L 130 14",
+  peak: "M8 52 C 32 48, 50 14, 70 10 C 90 14, 108 46, 132 54",
+  plunge: "M8 12 L 34 14 C 50 16, 56 46, 76 54 L 130 56",
+  plummet: "M8 12 C 46 16, 86 38, 130 56",
+  slump: "M8 14 C 40 18, 64 42, 90 52 L 130 55",
+  dip: "M8 20 C 32 20, 46 50, 70 52 C 94 50, 108 22, 132 18",
+  fluctuate: "M8 34 C 18 14, 30 16, 40 36 C 50 56, 60 50, 70 30 C 80 12, 92 20, 102 40 C 112 56, 122 40, 132 26",
+  oscillate: "M8 34 C 16 10, 26 10, 34 34 C 42 58, 52 58, 60 34 C 68 10, 78 10, 86 34 C 94 58, 104 58, 112 34 C 120 10, 128 12, 134 30",
+  stabilise: "M8 14 C 16 50, 26 52, 34 26 C 42 12, 50 42, 60 36 C 72 30, 82 38, 94 35 L 132 35",
+  plateau: "M8 54 C 30 50, 44 20, 66 16 L 132 16",
+  exceed: "M8 50 L 130 12",
+  surpass: "M8 52 C 48 48, 84 26, 130 12",
+  overtake: "M8 52 C 42 50, 58 40, 74 28 C 94 14, 112 10, 132 8"
+};
+
+const statusEl = document.getElementById("status");
+const errEl = document.getElementById("err");
+const unlockBtn = document.getElementById("unlock");
+const app = document.getElementById("app");
+
+function setStatus(text) { statusEl.textContent = text; }
+function setError(text) {
+  if (!text) { errEl.hidden = true; errEl.textContent = ""; return; }
+  errEl.hidden = false;
+  errEl.textContent = text;
+}
+function errText(e) {
+  if (!e) return "未知错误";
+  if (typeof e === "string") return e;
+  return (e.name ? e.name + ": " : "") + (e.message || String(e));
+}
+
+const player = document.createElement("audio");
+player.setAttribute("playsinline", "true");
+player.setAttribute("webkit-playsinline", "true");
+player.preload = "auto";
+let unlocked = false;
+let playSeq = 0;
+let gapTimer = 0;
+
+function pad(n) { return String(n).padStart(2, "0"); }
+function wordSrc(i) { return "audio/w-" + pad(i + 1) + ".mp3"; }
+function sentSrc(i) { return "audio/s-" + pad(i + 1) + ".mp3"; }
+
+function stopAudio() {
+  playSeq += 1;
+  if (gapTimer) { clearTimeout(gapTimer); gapTimer = 0; }
+  player.onended = null;
+  player.onerror = null;
+  try { player.pause(); } catch (e) {}
+}
+
+let unlockGen = 0;
+function unlockFromTap() {
+  if (unlocked) return Promise.resolve(true);
+  const gen = ++unlockGen;
+  player.src = "audio/silence.mp3";
+  player.volume = 0;
+  const p = player.play();
+  const ok = () => {
+    unlocked = true;
+    if (gen === unlockGen) {
+      player.pause();
+      player.volume = 1;
+    }
+    unlockBtn.hidden = true;
+    setStatus("声音：已开启 · audio 元素");
+    setError("");
+    return true;
+  };
+  if (p && typeof p.then === "function") {
+    return p.then(ok).catch((e) => {
+      player.volume = 1;
+      setError("声音未能开启：" + errText(e));
+      setStatus("声音：未开启 · audio 元素");
+      return false;
+    });
+  }
+  return Promise.resolve(ok());
+}
+
+function playFile(src, rate, label, done) {
+  const seq = ++playSeq;
+  if (gapTimer) { clearTimeout(gapTimer); gapTimer = 0; }
+  player.onended = null;
+  player.onerror = null;
+  const finish = () => {
+    if (seq !== playSeq) return;
+    player.onended = null;
+    if (done) done();
+  };
+  const start = () => {
+    if (seq !== playSeq) return;
+    unlockGen += 1;
+    player.volume = 1;
+    player.src = src;
+    player.playbackRate = rate || 1;
+    player.onended = finish;
+    player.onerror = () => {
+      if (seq !== playSeq) return;
+      setError("播放失败：" + (player.error ? "音频错误码 " + player.error.code : "无法加载 " + src));
+      finish();
+    };
+    const p = player.play();
+    if (p && typeof p.then === "function") {
+      p.then(() => {
+        if (seq !== playSeq) return;
+        setStatus("声音：播放中 · audio 元素 · " + label);
+        setError("");
+      }).catch((e) => {
+        if (seq !== playSeq) return;
+        setError("播放失败：" + errText(e));
+        setStatus("声音：播放被拦截 · audio 元素");
+        finish();
+      });
+    }
+  };
+  if (!unlocked) {
+    unlockFromTap().then((ok) => { if (ok) start(); else finish(); });
+    return;
+  }
+  start();
+}
+
+function chartSvg(kind, color, active, big) {
+  const h = big ? 150 : 58;
+  if (kind === "dominate") {
+    const bars = [
+      { x: 22, h: 22, fill: "#6d6a66" },
+      { x: 52, h: 50, fill: color },
+      { x: 82, h: 26, fill: "#6d6a66" },
+      { x: 112, h: 16, fill: "#6d6a66" }
+    ];
+    return '<svg viewBox="0 0 140 70" width="100%" height="' + h + '" aria-hidden="true"><line x1="10" y1="60" x2="132" y2="60" stroke="#3a3632"/>' +
+      bars.map((b) => '<rect class="gbar" data-h="' + b.h + '" x="' + b.x + '" y="' + (60 - (active ? 0 : b.h)) + '" width="16" height="' + (active ? 0 : b.h) + '" rx="3" fill="' + b.fill + '"/>').join("") +
+      "</svg>";
+  }
+  const d = PATHS[kind] || PATHS.soar;
+  let extra = "";
+  if (kind === "exceed") extra = '<line x1="10" y1="32" x2="130" y2="32" stroke="#8a847c" stroke-width="1.2" stroke-dasharray="4 3"/>';
+  if (kind === "surpass") extra = '<path d="M8 46 C 60 44, 100 40, 132 36" fill="none" stroke="#8a847c" stroke-width="1.4"/>';
+  if (kind === "overtake") extra = '<path d="M8 28 C 50 30, 90 32, 132 34" fill="none" stroke="#8a847c" stroke-width="1.4"/>';
+  return '<svg viewBox="0 0 140 70" width="100%" height="' + h + '" aria-hidden="true">' + extra +
+    '<line x1="8" y1="60" x2="132" y2="60" stroke="#3a3632"/>' +
+    '<path class="trend" d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + (big ? 3.2 : 2.2) + '" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<circle class="dot" r="' + (active ? 3.2 : 2.2) + '" fill="' + (active ? "#fff8e8" : color) + '" cx="8" cy="54"/>' +
+    "</svg>";
+}
+
+function animateChart(root, kind, active) {
+  if (!active || !root) return;
+  const bars = root.querySelectorAll(".gbar");
+  if (bars.length) {
+    const t0 = performance.now();
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / 820);
+      bars.forEach((b) => {
+        const bh = Number(b.getAttribute("data-h")) * p;
+        b.setAttribute("height", String(bh));
+        b.setAttribute("y", String(60 - bh));
+      });
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    return;
+  }
+  const path = root.querySelector(".trend");
+  const dot = root.querySelector(".dot");
+  if (!path) return;
+  let len = 240;
+  try { len = path.getTotalLength(); } catch (e) {}
+  path.style.strokeDasharray = String(len);
+  const t0 = performance.now();
+  const step = (now) => {
+    const p = Math.min(1, (now - t0) / (root.dataset.big === "1" ? 1100 : 820));
+    path.style.strokeDashoffset = String(len * (1 - p));
+    if (dot) {
+      try {
+        const at = kind === "peak" && p > 0.5 ? len * 0.5 : len * p;
+        const pt = path.getPointAtLength(Math.max(0, Math.min(len, at)));
+        dot.setAttribute("cx", String(pt.x));
+        dot.setAttribute("cy", String(pt.y));
+      } catch (e) {}
+    }
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function highlight(sentence, key, color, hideEn) {
+  if (hideEn) return '<span class="mask">英文已遮住</span>';
+  const i = sentence.toLowerCase().indexOf(key.toLowerCase());
+  if (i < 0) return sentence;
+  return sentence.slice(0, i) + '<strong style="color:' + color + '">' + sentence.slice(i, i + key.length) + "</strong>" + sentence.slice(i + key.length);
+}
+
+let mode = "overview";
+let ov = { idx: 0, playing: true, speed: 1, loop: true, timer: 0, gen: 0 };
+let card = { idx: 0, auto: false, hideZh: false, hideEn: false, speed: 1, gen: 0 };
+let quiz = { order: WORDS.map((_, i) => i), qi: 0, picked: null, flipped: false, known: 0, fuzzy: 0 };
+
+function clearOvTimer() { if (ov.timer) { clearTimeout(ov.timer); ov.timer = 0; } }
+
+function renderOverview() {
+  const cells = WORDS.map((w, i) => {
+    const active = i === ov.idx;
+    const color = ROW_COLOR[w.row];
+    const style = active ? ' style="border-color:' + color + ';box-shadow:0 0 0 1px ' + color + ', 0 0 18px ' + color + '66;color:' + color + '"' : "";
+    return '<button type="button" class="cell' + (active ? " active" : "") + '" data-jump="' + i + '"' + style + ">" +
+      (active ? '<span class="eq" style="color:' + color + '"><i></i><i></i><i></i></span>' : "") +
+      chartSvg(w.chart, color, active, false) +
+      '<div class="ew"' + (active ? ' style="color:' + color + '"' : "") + ">" + w.word + "</div>" +
+      '<div class="zh' + (active ? " zhon" : "") + '">' + w.zh + "</div></button>";
+  }).join("");
+  const progress = ((ov.idx + 0.15) / 16) * 100;
+  app.innerHTML = '<section class="board"><div class="grid">' + cells + '</div><div class="bar"><div class="fill" id="fill" style="width:' + progress + '%"></div></div></section>' +
+    '<div class="controls">' +
+    '<button type="button" id="ovplay">' + (ov.playing ? "暂停" : "播放") + "</button>" +
+    [0.75, 1, 1.5].map((s) => '<button type="button" data-ovspeed="' + s + '" class="' + (ov.speed === s ? "on" : "") + '">' + s + "x</button>").join("") +
+    '<button type="button" id="ovloop" class="' + (ov.loop ? "on" : "") + '">循环' + (ov.loop ? "开" : "关") + "</button>" +
+    '<button type="button" id="ovreplay">重读</button>' +
+    '<span class="hint">点任意卡片可跳到该词 · ' + ROW_NAME[WORDS[ov.idx].row] + "</span></div>";
+  const activeCell = app.querySelector(".cell.active");
+  if (activeCell) animateChart(activeCell, WORDS[ov.idx].chart, true);
+  app.querySelectorAll("[data-jump]").forEach((btn) => {
+    btn.addEventListener("click", () => { ov.playing = true; goOverview(Number(btn.getAttribute("data-jump")), true); });
+  });
+  document.getElementById("ovplay").onclick = () => {
+    ov.playing = !ov.playing;
+    if (!ov.playing) { clearOvTimer(); stopAudio(); }
+    else goOverview(ov.idx, true);
+    renderOverview();
+  };
+  app.querySelectorAll("[data-ovspeed]").forEach((btn) => {
+    btn.onclick = () => { ov.speed = Number(btn.getAttribute("data-ovspeed")); renderOverview(); if (ov.playing) goOverview(ov.idx, true); };
+  });
+  document.getElementById("ovloop").onclick = () => { ov.loop = !ov.loop; renderOverview(); };
+  document.getElementById("ovreplay").onclick = () => playFile(wordSrc(ov.idx), ov.speed, WORDS[ov.idx].word);
+}
+
+function scheduleNextOverview(gen) {
+  clearOvTimer();
+  ov.timer = setTimeout(() => {
+    if (gen !== ov.gen || !ov.playing || mode !== "overview") return;
+    if (ov.idx >= 15 && !ov.loop) { ov.playing = false; renderOverview(); return; }
+    goOverview((ov.idx + 1) % 16, true);
+  }, 1000 / ov.speed);
+}
+
+function goOverview(n, speak) {
+  ov.gen += 1;
+  const gen = ov.gen;
+  ov.idx = ((n % 16) + 16) % 16;
+  clearOvTimer();
+  stopAudio();
+  renderOverview();
+  if (!speak) return;
+  playFile(wordSrc(ov.idx), ov.speed, WORDS[ov.idx].word, () => {
+    if (gen !== ov.gen || !ov.playing || mode !== "overview") return;
+    scheduleNextOverview(gen);
+  });
+}
+
+function renderCard() {
+  const w = WORDS[card.idx];
+  const color = ROW_COLOR[w.row];
+  app.innerHTML = '<section class="single"><div class="bigcard" style="border-color:' + color + ';box-shadow:0 0 24px ' + color + '44">' +
+    '<div class="meta">' + (card.idx + 1) + " / 16 · " + ROW_NAME[w.row] + "</div>" +
+    '<div id="bigchart" data-big="1">' + chartSvg(w.chart, color, true, true) + "</div>" +
+    '<div class="bigword" style="color:' + (card.hideEn ? "#6d675f" : color) + '">' + (card.hideEn ? "••••" : w.word) + "</div>" +
+    '<div class="ipa">' + (card.hideEn ? "" : w.ipa + "  " + w.pos) + "</div>" +
+    '<div class="bigzh">' + (card.hideZh ? "中文已遮住" : w.zh) + "</div>" +
+    '<div class="sent"><p class="en">' + highlight(w.sentence, w.key, color, card.hideEn) + "</p>" +
+    '<p class="cn">' + (card.hideZh ? "中文已遮住" : w.zhSent) + "</p>" +
+    '<p class="coll"><b>搭配</b> ' + (card.hideEn ? "••••" : w.coll) + "</p>" +
+    '<p class="note"><b>用法</b> ' + w.note + "</p>" +
+    '<p class="generic">例句为通用 Task 1 示例数据。</p></div></div>' +
+    '<div class="controls">' +
+    '<button type="button" id="prev">上一张</button><button type="button" id="next">下一张</button>' +
+    '<button type="button" id="replay">重播读音</button>' +
+    '<button type="button" id="auto" class="' + (card.auto ? "on" : "") + '">' + (card.auto ? "停止连播" : "自动连播") + "</button>" +
+    '<button type="button" id="hidezh" class="' + (card.hideZh ? "on" : "") + '">遮住中文</button>' +
+    '<button type="button" id="hideen" class="' + (card.hideEn ? "on" : "") + '">遮住英文</button>' +
+    [0.75, 1, 1.5].map((s) => '<button type="button" data-cspeed="' + s + '" class="' + (card.speed === s ? "on" : "") + '">' + s + "x</button>").join("") +
+    "</div></section>";
+  animateChart(document.getElementById("bigchart"), w.chart, true);
+  document.getElementById("prev").onclick = () => showCard(card.idx - 1, false);
+  document.getElementById("next").onclick = () => showCard(card.idx + 1, false);
+  document.getElementById("replay").onclick = () => { card.auto = false; showCard(card.idx, true); };
+  document.getElementById("auto").onclick = () => {
+    card.auto = !card.auto;
+    if (card.auto) showCard(card.idx, true);
+    else { card.gen += 1; stopAudio(); renderCard(); }
+  };
+  document.getElementById("hidezh").onclick = () => { card.hideZh = !card.hideZh; renderCard(); };
+  document.getElementById("hideen").onclick = () => { card.hideEn = !card.hideEn; renderCard(); };
+  app.querySelectorAll("[data-cspeed]").forEach((btn) => {
+    btn.onclick = () => { card.speed = Number(btn.getAttribute("data-cspeed")); renderCard(); };
+  });
+}
+
+function showCard(n, play) {
+  card.gen += 1;
+  const gen = card.gen;
+  card.idx = ((n % 16) + 16) % 16;
+  stopAudio();
+  renderCard();
+  if (!play) return;
+  const i = card.idx;
+  playFile(wordSrc(i), card.speed, WORDS[i].word, () => {
+    if (gen !== card.gen) return;
+    gapTimer = setTimeout(() => {
+      if (gen !== card.gen) return;
+      playFile(sentSrc(i), card.speed, "例句", () => {
+        if (gen !== card.gen || !card.auto) return;
+        gapTimer = setTimeout(() => {
+          if (gen !== card.gen || !card.auto) return;
+          showCard(card.idx + 1, true);
+        }, 1000 / card.speed);
+      });
+    }, 1000 / card.speed);
+  });
+}
+
+function quizOptions(idx) {
+  const pool = WORDS.map((x) => x.word).filter((x) => x !== WORDS[idx].word);
+  const start = (idx * 5 + 2) % pool.length;
+  const picks = [pool[start], pool[(start + 4) % pool.length], pool[(start + 9) % pool.length]];
+  return picks.concat([WORDS[idx].word]).sort((a, b) => a.localeCompare(b));
+}
+
+function renderQuiz() {
+  const idx = quiz.order[quiz.qi % quiz.order.length];
+  const w = WORDS[idx];
+  const color = ROW_COLOR[w.row];
+  let body = "";
+  if (!quiz.flipped) {
+    body = '<div class="bigzh">' + w.zh + '</div><div class="opts">' +
+      quizOptions(idx).map((op) => '<button type="button" data-op="' + op + '">' + op + "</button>").join("") + "</div>";
+  } else {
+    const ok = quiz.picked === w.word;
+    body = '<div class="answer"><div class="bigword" style="color:' + color + '">' + w.word + "</div>" +
+      '<div class="ipa">' + w.ipa + " " + w.pos + "</div>" +
+      "<p>" + (quiz.picked == null ? "已翻开。" : ok ? "选对了。" : "正确答案是 " + w.word + "。") + "</p>" +
+      '<p class="en">' + highlight(w.sentence, w.key, color, false) + "</p>" +
+      '<div class="controls"><button type="button" id="known">认识</button><button type="button" id="fuzzy">模糊</button></div></div>';
+  }
+  app.innerHTML = '<section class="single"><div class="score">本次：认识 ' + quiz.known + " · 模糊 " + quiz.fuzzy + "</div>" +
+    '<div class="bigcard" style="border-color:' + color + '"><div id="qchart" data-big="1">' + chartSvg(w.chart, color, true, true) + "</div>" + body + "</div>" +
+    '<div class="controls"><button type="button" id="flip">翻开核对</button><button type="button" id="qnext">下一题</button><button type="button" id="shuffle">重新排序</button></div></section>';
+  animateChart(document.getElementById("qchart"), w.chart, true);
+  app.querySelectorAll("[data-op]").forEach((btn) => {
+    btn.onclick = () => {
+      quiz.picked = btn.getAttribute("data-op");
+      quiz.flipped = true;
+      playFile(wordSrc(idx), 1, w.word);
+      renderQuiz();
+    };
+  });
+  const known = document.getElementById("known");
+  const fuzzy = document.getElementById("fuzzy");
+  if (known) known.onclick = () => { quiz.known += 1; nextQuiz(); };
+  if (fuzzy) fuzzy.onclick = () => { quiz.fuzzy += 1; nextQuiz(); };
+  document.getElementById("flip").onclick = () => { quiz.flipped = true; playFile(wordSrc(idx), 1, w.word); renderQuiz(); };
+  document.getElementById("qnext").onclick = () => nextQuiz();
+  document.getElementById("shuffle").onclick = () => {
+    quiz.order = quiz.order.slice().sort(() => Math.random() - 0.5);
+    quiz.qi = 0; quiz.picked = null; quiz.flipped = false; renderQuiz();
+  };
+}
+function nextQuiz() {
+  stopAudio();
+  quiz.picked = null;
+  quiz.flipped = false;
+  quiz.qi += 1;
+  renderQuiz();
+}
+
+function setMode(next) {
+  mode = next;
+  ov.gen += 1;
+  card.gen += 1;
+  clearOvTimer();
+  stopAudio();
+  document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("on", b.getAttribute("data-mode") === mode));
+  if (mode === "overview") { renderOverview(); if (ov.playing) goOverview(ov.idx, unlocked); }
+  else if (mode === "card") { renderCard(); }
+  else renderQuiz();
+}
+
+document.querySelectorAll("[data-mode]").forEach((b) => {
+  b.addEventListener("click", () => setMode(b.getAttribute("data-mode")));
+});
+unlockBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  unlockFromTap().then((ok) => {
+    if (ok && mode === "overview" && ov.playing) goOverview(ov.idx, true);
+  });
+});
+document.body.addEventListener("pointerdown", () => { unlockFromTap(); }, true);
+
+window.addEventListener("error", (e) => setError("页面错误：" + (e.message || "unknown")));
+setMode("overview");
+</script>
+</body>
+</html>
